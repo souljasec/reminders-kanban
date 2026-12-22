@@ -74,6 +74,31 @@ Requirements: macOS 14 Sonoma or newer.
 - Smooth animations, and it follows macOS **light and dark** mode
 - **AI connection (MCP)**: your assistant can list, add, update, move, complete, delete and restore tasks
 
+## Steps and notes
+
+Open a task, click its description and type:
+
+```markdown
+## Pack for the trip
+- [ ] Passport
+- [ ] Charger
+- [x] Book the **hotel**
+```
+
+Press **⌘↩** to save. The steps become checkboxes you can tick, and the task shows your progress: **1/3**.
+
+| Type | To get |
+| --- | --- |
+| `- [ ] step` | a checkbox (**Enter** adds the next one) |
+| `- item` or `1. item` | a list |
+| `## Title` | a heading |
+| `**bold**` or **⌘B**, `*italic*` or **⌘I** | **bold**, *italic* |
+| `[name](https://…)` | a link |
+| `> text` | a quote |
+| `` `code` `` | code |
+
+Or let your AI write it: “Add ‘plan the trip’ with a checklist of what to pack.”
+
 ## Talking to your AI
 
 Once connected (restart Claude Desktop after installing), try:
