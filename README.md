@@ -1,11 +1,13 @@
 # Reminders Kanban
 
-A compact, Apple-style **Kanban board for Apple Reminders** that lives on your Mac desktop,
-and that your **AI assistant can add tasks to**.
+A compact, Apple-style **Kanban board for Apple Reminders** that lives on your Mac desktop.
+Just say it, and it's on your board.
 
-Tell Claude *"add 'renew passport' for Monday 9am under Admin, note: bring the old passport and a photo"*
-and it appears on your desktop a few seconds later, with the deadline, alert and description.
-Everything is stored in Apple Reminders, so it's also on your iPhone, Apple Watch and in Siri.
+> 🎙️ **“Hey Siri, remind me to call the dentist tomorrow at 10.”**
+>
+> ✨ **“Claude, add ‘renew passport’ for Monday 9am, with a checklist of what to bring.”**
+
+Siri works from your iPhone, Apple Watch or Mac with nothing to set up, because everything is stored in Apple Reminders.
 
 <p align="center">
   <img src="docs/demo.gif" width="440" alt="An AI adds a task, the detail view opens, a task is completed and another moves to Doing">
@@ -39,14 +41,15 @@ curl -fsSL https://raw.githubusercontent.com/souljasec/reminders-kanban/main/ins
 ```
 
 The installer:
-1. installs [Übersicht](https://tracesof.net/uebersicht/) (the free app that shows desktop widgets) if needed,
-2. builds a small native helper (needs Xcode Command Line Tools; it offers to install them),
+1. installs [Übersicht](https://tracesof.net/uebersicht/) (the free app that shows desktop widgets) if needed; Homebrew isn't required,
+2. installs a small native helper, ready-made (no Xcode needed),
 3. asks once for access to your Reminders (click **Allow**),
-4. connects **Claude Desktop**, **Claude Code** and **Codex** if you have them,
+4. connects **Claude Desktop**, **Claude Code** and **Codex / ChatGPT desktop** if you have them. The `claude` and `codex`
+   command-line tools aren't needed,
 5. can start Übersicht at login, and finishes with a health check.
 
 Run it again any time to update to the latest release (or ask your AI to "update Reminders Kanban").
-Your tasks, projects, order and widget position are kept.
+Your tasks, projects, order, widget position and size are kept.
 
 Requirements: macOS 14 Sonoma or newer.
 
@@ -54,18 +57,22 @@ Requirements: macOS 14 Sonoma or newer.
 
 - **To Do · Doing · Done** with a sliding tab switch. **Swipe left or right with two fingers** to switch columns
   (swipe right in a task's details to go back); drag a task onto a tab to move it
-- **Drag to reorder** your tasks
+- **Drag to reorder** your tasks; new ones go to the end, like in Reminders
 - **Click a task for details**: title, status, deadline, project, link and description (links are clickable)
+- **Markdown descriptions**: headings, bold, lists, quotes, code, links and **checkboxes you can tick** (the task shows
+  progress, like 2/5). Apple Reminders shows the same text unformatted. HTML and images are never loaded
 - **Deadlines with real notifications** on your Mac and iPhone. Quick picks: *Today · Tomorrow · This weekend · Next week*
 - **Smart add**: `Pay rent tomorrow 3pm` sets the deadline for you, and ending with `!` puts it in Doing
 - **Overdue and today** at a glance: red “2d late”, orange “3 PM”, plus a summary in the header
 - **Undo** after every change, including delete
 - **Right-click** to snooze, set a deadline, open the link, set a project, open in Reminders or delete
-- **Project colours** with one-click filtering
+- **Pick a project as you add**: the right one lights up while you type. Click another, or type `#work`
+- **Projects in colour**: the bar on a task shows its project; click a dot at the top to see only that one
+- **Resize** it from the bottom-right corner; double-click the corner for the default size
 - **Mini mode**: click the big number to fold it into a small pill
 - Drag it anywhere: it **snaps to a grid** and **moves desktop icons out of the way**
 - Smooth animations, and it follows macOS **light and dark** mode
-- **AI connection (MCP)**: your assistant can list, add, update, move and complete tasks
+- **AI connection (MCP)**: your assistant can list, add, update, move, complete, delete and restore tasks
 
 ## Talking to your AI
 
@@ -75,9 +82,21 @@ Once connected (restart Claude Desktop after installing), try:
 - “Add ‘prepare pitch deck’ for Friday 5pm in Work, put it in Doing, link https://… and a note with the outline.”
 - “What's overdue?” · “What am I working on?” · “Show my Work tasks this week.”
 - “Move the pitch deck to Done.” · “Push the dentist to next Tuesday.”
+- “Delete the dentist task.” · “Bring it back.”
+- “Set up projects for University, Band and Gym, and make Gym green.”
 
-The AI tools are `list_tasks`, `add_task`, `update_task`, `move_task` and `complete_task`.
-**There is no delete tool on purpose**: AI can't remove your tasks. You delete them in the widget, where Undo exists.
+The AI tools are `list_tasks`, `add_task`, `update_task`, `move_task`, `complete_task`,
+`delete_task`, `restore_task`, `list_projects` and `edit_project`.
+
+**Deleting is one task at a time**, and is refused if the name matches several tasks. The last 50 deleted tasks are kept in
+`deleted.json` next to `data.json`, so “bring it back” works. Subtasks, tags, flags and attachments can't be restored,
+because Apple doesn't let other apps read them.
+
+### Claude Desktop without the installer
+
+Download `reminders-kanban.mcpb` from the [latest release](https://github.com/souljasec/reminders-kanban/releases/latest)
+and open it with Claude Desktop. This adds the AI tools only; the desktop widget needs the installer. If you used the
+installer, Claude Desktop is already connected and you don't need this file.
 
 ### Connect other AI apps
 
@@ -97,11 +116,11 @@ Any app that supports MCP (Model Context Protocol) servers can use the helper. P
 | App | How |
 | --- | --- |
 | Claude Desktop | automatic (`install.sh --claude-desktop`), then restart Claude |
-| Claude Code | automatic (`install.sh --claude-code`) |
-| Codex CLI | automatic if `codex` is installed (`install.sh --codex`) |
+| Claude Code (terminal or Claude app) | automatic (`install.sh --claude-code`), then start a new session |
+| Codex CLI | automatic (`install.sh --codex`) |
 | ChatGPT desktop | may work through the Codex connection, depending on your ChatGPT version. ChatGPT on the web can't reach apps on your Mac. |
 | Cursor, Windsurf, others | add the JSON above in the app's MCP settings |
-| Siri / Apple Intelligence | works already: anything added to Reminders shows on the widget |
+| Siri | nothing to connect: anything you add to Reminders shows on the widget |
 
 Windows and Linux aren't supported, because Apple Reminders only exists on Apple devices.
 
@@ -122,10 +141,13 @@ Apple doesn't let other apps read the flag or the Reminders sort order, so **Doi
 
 ## Customise
 
-- **Projects** (names, colours, keywords used to guess a task's project) and your manual order live in
+- **Projects**: you start with Work, Personal, Home and Admin. Tell your AI what you'd like instead, or right-click a task to
+  pick its project. Otherwise the title decides: a task that mentions the project's name or one of its words gets its colour.
+  Everything, including your manual order, lives in
   `~/Library/Application Support/Reminders Kanban/data.json`. Edit the `projects` list, or just ask your AI to put a
   task in a new project and it's created automatically.
-- **Size and behaviour**: `VISIBLE_ROWS`, `WIDTH`, `GRID` and `refreshFrequency` at the top of
+- **Size**: drag the bottom-right corner.
+- **Defaults and behaviour**: `VISIBLE_ROWS`, `WIDTH`, `GRID` and `refreshFrequency` at the top of
   `~/Library/Application Support/Übersicht/widgets/kanban.widget/index.jsx`. Übersicht reloads it when you save.
 
 ## Troubleshooting
@@ -137,6 +159,8 @@ Apple doesn't let other apps read the flag or the Reminders sort order, so **Doi
 checks Reminders access, Übersicht, the widget and the AI connections, and tells you how to fix anything that's off.
 
 - **“Can't reach Reminders”**: allow Übersicht (and your AI app) under System Settings → Privacy & Security → Reminders.
+- **“data.json can't be read”**: there's a typo in the file. Your projects and order are paused, not lost; fix the typo and
+  they come back.
 - **AI doesn't see the tools**: restart Claude Desktop after installing. In Claude Code, check with `claude mcp list`.
 - **Widget gone after restart**: add Übersicht to System Settings → General → Login Items (or rerun the installer).
 
@@ -161,6 +185,7 @@ Add `--purge` to also delete the projects and order data.
 ```
 install.sh             installer / updater / uninstaller
 AGENTS.md              install guide for AI assistants
+scripts/build-release.sh   builds the ready-made helper and the Claude Desktop extension
 kanban.widget/
 ├── index.jsx          the widget (React, rendered by Übersicht)
 ├── make-room.py       moves desktop icons out from under the widget
@@ -169,7 +194,7 @@ kanban.widget/
     └── Info.plist     lets macOS ask for Reminders access
 ```
 
-The helper also works as a command-line tool: `reminders-kanban list | add | move | update | doctor | mcp`.
+The helper also works as a command-line tool: `reminders-kanban list | add | add-to | move | update | delete | restore | doctor | mcp`.
 
 ## License
 
